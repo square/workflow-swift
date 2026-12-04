@@ -42,8 +42,8 @@ jobs:
             installation_required: false
 
     steps:
-    - uses: actions/checkout@v4
-    - uses: jdx/mise-action@v2
+    - uses: actions/checkout@v4.4.0
+    - uses: jdx/mise-action@v2.4.4
 
     - name: Switch to Xcode ${{ env.XCODE_VERSION }}
       run: sudo xcode-select -s /Applications/Xcode_${{ env.XCODE_VERSION }}.app
@@ -86,8 +86,8 @@ jobs:
             installation_required: false
 
     steps:
-    - uses: actions/checkout@v4
-    - uses: jdx/mise-action@v2
+    - uses: actions/checkout@v4.4.0
+    - uses: jdx/mise-action@v2.4.4
 
     - name: Switch Xcode
       run: sudo xcode-select -s /Applications/Xcode_${{ env.XCODE_VERSION }}.app
@@ -115,7 +115,7 @@ jobs:
     runs-on: macos-26
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v4.4.0
 
     - name: Switch Xcode
       run: sudo xcode-select -s /Applications/Xcode_${{ env.XCODE_VERSION }}.app
@@ -140,8 +140,8 @@ jobs:
       TUIST_TEST_DEVICE: iPad Air 11-inch (M3)
 
     steps:
-    - uses: actions/checkout@v4
-    - uses: jdx/mise-action@v2
+    - uses: actions/checkout@v4.4.0
+    - uses: jdx/mise-action@v2.4.4
 
     - name: Switch Xcode
       run: sudo xcode-select -s /Applications/Xcode_${{ env.XCODE_VERSION }}.app
@@ -156,8 +156,8 @@ jobs:
     runs-on: macos-26
 
     steps:
-    - uses: actions/checkout@v4
-    - uses: jdx/mise-action@v2
+    - uses: actions/checkout@v4.4.0
+    - uses: jdx/mise-action@v2.4.4
 
     - name: Run swiftformat
       run: swiftformat --lint .
