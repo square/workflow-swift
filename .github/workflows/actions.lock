@@ -11,6 +11,9 @@ workflows:
     '.github/workflows/swift.yaml':
         - 'actions/checkout@v4.4.0'
         - 'jdx/mise-action@v2.4.4'
+    '.github/workflows/verify-actions-lock.yml':
+        - 'actions/checkout@v4.4.0'
+        - 'github/gh-actions-lock@verify/v0.5.1'
 dependencies:
     'actions/checkout@v4.4.0':
         ref: 'v4.4.0'
@@ -22,6 +25,11 @@ dependencies:
         commit: 'sha1-df5cc2bfa78282ded844b354faee141f06b41865'
         owner_id: 1951866
         repo_id: 205586305
+    'github/gh-actions-lock@verify/v0.5.1':
+        ref: 'verify/v0.5.1'
+        commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
+        owner_id: 9919
+        repo_id: 1217640442
     'jdx/mise-action@v2.1.11':
         ref: 'v2.1.11'
         commit: 'sha1-5083fe46898c414b2475087cc79da59e7da859e8'
