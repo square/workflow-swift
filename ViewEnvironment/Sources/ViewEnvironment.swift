@@ -29,7 +29,7 @@ public struct ViewEnvironment {
     public static let empty: ViewEnvironment = .init()
 
     /// Storage of [K.Type: K.Value] where K: ViewEnvironmentKey
-    private var storage: [ObjectIdentifier: Any]
+    private var storage: [ObjectIdentifier: StoredValue]
 
     /// Private empty initializer to make the `empty` environment explicit.
     private init() {
@@ -43,7 +43,7 @@ public struct ViewEnvironment {
     /// usage example.
     public subscript<Key>(key: Key.Type) -> Key.Value where Key: ViewEnvironmentKey {
         get {
-            if let value = storage[ObjectIdentifier(key)] as? Key.Value {
+            if let value = storage[ObjectIdentifier(key)]?.value as? Key.Value {
                 value
             } else {
                 Key.defaultValue
@@ -51,8 +51,29 @@ public struct ViewEnvironment {
         }
 
         set {
-            storage[ObjectIdentifier(key)] = newValue
+            storage[ObjectIdentifier(key)] = StoredValue(key: key, value: newValue)
         }
+    }
+
+    /// Whether this environment holds the same keys as `other`, with equivalent values.
+    ///
+    /// Values are compared with `ViewEnvironmentKey.isEquivalent(_:_:)`. A key that was set on only
+    /// one of the two environments makes them not equivalent, even if the value it was set to is
+    /// equivalent to the key's default value.
+    public func isEquivalent(to other: ViewEnvironment) -> Bool {
+        guard storage.count == other.storage.count else {
+            return false
+        }
+
+        for (identifier, storedValue) in storage {
+            guard let otherStoredValue = other.storage[identifier],
+                  storedValue.isEquivalent(to: otherStoredValue)
+            else {
+                return false
+            }
+        }
+
+        return true
     }
 
     /// Returns a new ViewEnvironment with the given value set for the given
@@ -88,5 +109,28 @@ public struct ViewEnvironment {
         var newEnvironment = self
         newEnvironment[keyPath: keyPath] = value
         return newEnvironment
+    }
+}
+
+extension ViewEnvironment {
+    /// A stored value, along with the key it was stored for so that it can be compared.
+    private struct StoredValue {
+        let key: any ViewEnvironmentKey.Type
+        let value: Any
+
+        func isEquivalent(to other: StoredValue) -> Bool {
+            Self.isEquivalent(value, other.value, for: key)
+        }
+
+        private static func isEquivalent<Key: ViewEnvironmentKey>(
+            _ lhs: Any,
+            _ rhs: Any,
+            for key: Key.Type
+        ) -> Bool {
+            guard let lhs = lhs as? Key.Value, let rhs = rhs as? Key.Value else {
+                return false
+            }
+            return Key.isEquivalent(lhs, rhs)
+        }
     }
 }
