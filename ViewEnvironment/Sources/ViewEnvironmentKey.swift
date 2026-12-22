@@ -40,4 +40,30 @@ public protocol ViewEnvironmentKey {
     associatedtype Value
 
     static var defaultValue: Value { get }
+
+    /// Whether two values for this key are equivalent, so that a change from one to the other
+    /// can be ignored.
+    ///
+    /// `ViewEnvironment.isEquivalent(to:)` uses this to decide whether an environment changed.
+    /// Values that are `Equatable` are compared with `==`. Other values are equivalent only when
+    /// both are the same class instance, so a key whose values cannot be compared is always
+    /// treated as changed. Implement this to compare such values more precisely.
+    static func isEquivalent(_ lhs: Value, _ rhs: Value) -> Bool
+}
+
+extension ViewEnvironmentKey {
+    public static func isEquivalent(_ lhs: Value, _ rhs: Value) -> Bool {
+        // Cast to `Any` first: when `Value` is a protocol type, `type(of:)` would otherwise return
+        // the protocol's type instead of the type of the instance it holds.
+        guard type(of: lhs as Any) is AnyClass, type(of: rhs as Any) is AnyClass else {
+            return false
+        }
+        return (lhs as AnyObject) === (rhs as AnyObject)
+    }
+}
+
+extension ViewEnvironmentKey where Value: Equatable {
+    public static func isEquivalent(_ lhs: Value, _ rhs: Value) -> Bool {
+        lhs == rhs
+    }
 }
